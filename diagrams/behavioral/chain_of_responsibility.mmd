@@ -1,0 +1,80 @@
+classDiagram
+    class DiscountHandler {
+        <<abstract>>
+        -_next_handler: DiscountHandler
+        +set_next(handler) DiscountHandler
+        +handle(order, user)* dict
+    }
+
+    class MemberDiscountHandler {
+        +BRONZE_DISCOUNT: float
+        +SILVER_DISCOUNT: float
+        +GOLD_DISCOUNT: float
+        +PLATINUM_DISCOUNT: float
+        +handle(order, user) dict
+        -_calculate_member_discount() float
+    }
+
+    class VoucherDiscountHandler {
+        -_voucher_db: dict
+        +handle(order, user) dict
+        -_validate_voucher() bool
+        -_calculate_voucher_discount() float
+    }
+
+    class BulkPurchaseDiscountHandler {
+        +BULK_THRESHOLD: int
+        +BULK_DISCOUNT_PERCENT: float
+        +handle(order, user) dict
+        -_calculate_bulk_discount() float
+    }
+
+    class FirstTimeBuyerDiscountHandler {
+        +FIRST_TIME_DISCOUNT: float
+        +MAX_FIRST_TIME_DISCOUNT: float
+        +handle(order, user) dict
+        -_is_first_time_buyer() bool
+    }
+
+    class SeasonalDiscountHandler {
+        -_seasonal_events: dict
+        +handle(order, user) dict
+        -_get_active_seasonal_discount() float
+    }
+
+    class DiscountChain {
+        -_chain: DiscountHandler
+        +build_standard_chain()$ DiscountHandler
+        +build_premium_chain()$ DiscountHandler
+        +apply_discounts(order, user, chain) dict
+    }
+
+    class Order {
+        +id: str
+        +items: List~OrderItem~
+        +total_amount: float
+        +discount_amount: float
+        +calculate_total() float
+    }
+
+    class User {
+        +id: str
+        +name: str
+        +email: str
+        +membership_tier: str
+        +registration_date: datetime
+    }
+
+    DiscountHandler <|-- MemberDiscountHandler
+    DiscountHandler <|-- VoucherDiscountHandler
+    DiscountHandler <|-- BulkPurchaseDiscountHandler
+    DiscountHandler <|-- FirstTimeBuyerDiscountHandler
+    DiscountHandler <|-- SeasonalDiscountHandler
+
+    DiscountHandler o-- DiscountHandler : next handler
+    DiscountChain --> DiscountHandler : builds chain
+    DiscountHandler --> Order : processes
+    DiscountHandler --> User : checks eligibility
+
+    note for DiscountHandler "Each handler can process\nand pass to next handler"
+    note for DiscountChain "Creates different discount\nchains for different scenarios"

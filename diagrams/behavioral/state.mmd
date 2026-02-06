@@ -1,0 +1,85 @@
+classDiagram
+    class OrderState {
+        <<abstract>>
+        +state_name: str
+        +proceed(order)* void
+        +cancel(order)* void
+        +get_available_actions(order)* List~str~
+    }
+
+    class PendingState {
+        +state_name: "Pending"
+        +proceed(order) void
+        +cancel(order) void
+        +get_available_actions() List
+    }
+
+    class ConfirmedState {
+        +state_name: "Confirmed"
+        +proceed(order) void
+        +cancel(order) void
+        +get_available_actions() List
+    }
+
+    class ProcessingState {
+        +state_name: "Processing"
+        +proceed(order) void
+        +cancel(order) void
+        +get_available_actions() List
+    }
+
+    class ShippedState {
+        +state_name: "Shipped"
+        +proceed(order) void
+        +cancel(order) void
+        +get_available_actions() List
+    }
+
+    class DeliveredState {
+        +state_name: "Delivered"
+        +proceed(order) void
+        +cancel(order) void
+        +get_available_actions() List
+    }
+
+    class CancelledState {
+        +state_name: "Cancelled"
+        +proceed(order) void
+        +cancel(order) void
+        +get_available_actions() List
+    }
+
+    class Order {
+        -_state: OrderState
+        +id: str
+        +user_id: str
+        +items: List~OrderItem~
+        +total_amount: float
+        +created_at: datetime
+        +updated_at: datetime
+        +set_state(state) void
+        +get_state() OrderState
+        +proceed() void
+        +cancel() void
+        +get_status() str
+        +get_available_actions() List
+    }
+
+    OrderState <|-- PendingState
+    OrderState <|-- ConfirmedState
+    OrderState <|-- ProcessingState
+    OrderState <|-- ShippedState
+    OrderState <|-- DeliveredState
+    OrderState <|-- CancelledState
+
+    Order --> OrderState : has current state
+
+    PendingState ..> ConfirmedState : transitions to
+    PendingState ..> CancelledState : can cancel
+    ConfirmedState ..> ProcessingState : transitions to
+    ConfirmedState ..> CancelledState : can cancel
+    ProcessingState ..> ShippedState : transitions to
+    ShippedState ..> DeliveredState : transitions to
+
+    note for OrderState "Each state defines\nvalid transitions and actions"
+    note for Order "Delegates behavior\nto current state object"

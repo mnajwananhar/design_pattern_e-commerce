@@ -1,0 +1,73 @@
+classDiagram
+    class OrderBuilder {
+        <<abstract>>
+        +reset()* OrderBuilder
+        +set_customer(user_id)* OrderBuilder
+        +add_item(product, quantity)* OrderBuilder
+        +set_shipping(address, method, cost)* OrderBuilder
+        +set_payment_method(method)* OrderBuilder
+        +apply_discount(amount)* OrderBuilder
+        +add_notes(notes)* OrderBuilder
+        +build()* Order
+    }
+
+    class StandardOrderBuilder {
+        -_order_id: str
+        -_user_id: str
+        -_items: List~OrderItem~
+        -_shipping_address: str
+        -_shipping_method: str
+        -_shipping_cost: float
+        -_payment_method: str
+        -_discount_amount: float
+        -_notes: str
+        +reset() StandardOrderBuilder
+        +set_customer(user_id) StandardOrderBuilder
+        +add_item(product, quantity) StandardOrderBuilder
+        +set_shipping() StandardOrderBuilder
+        +set_payment_method() StandardOrderBuilder
+        +apply_discount() StandardOrderBuilder
+        +add_notes() StandardOrderBuilder
+        +build() Order
+    }
+
+    class ExpressOrderBuilder {
+        +EXPRESS_SHIPPING_FEE: float
+        +reset() ExpressOrderBuilder
+        +set_customer(user_id) ExpressOrderBuilder
+        +add_item(product, quantity) ExpressOrderBuilder
+        +set_shipping() ExpressOrderBuilder
+        +set_payment_method() ExpressOrderBuilder
+        +apply_discount() ExpressOrderBuilder
+        +add_notes() ExpressOrderBuilder
+        +build() Order
+    }
+
+    class OrderDirector {
+        -_builder: OrderBuilder
+        +set_builder(builder) void
+        +build_minimal_order(user_id, product, quantity) Order
+        +build_full_order(params) Order
+    }
+
+    class Order {
+        +id: str
+        +user_id: str
+        +items: List~OrderItem~
+        +status: OrderStatus
+        +total_amount: float
+        +shipping_address: str
+        +shipping_method: str
+        +shipping_cost: float
+        +payment_method: str
+        +discount_amount: float
+        +notes: str
+        +created_at: datetime
+        +calculate_total() float
+        +get_summary() str
+    }
+
+    OrderBuilder <|-- StandardOrderBuilder
+    OrderBuilder <|-- ExpressOrderBuilder
+    OrderDirector --> OrderBuilder : uses
+    OrderBuilder --> Order : builds

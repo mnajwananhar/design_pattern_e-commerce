@@ -1,0 +1,96 @@
+classDiagram
+    class PaymentFactory {
+        <<abstract>>
+        +create_payment()* Payment
+        +process_payment(amount, details) dict
+    }
+
+    class CreditCardFactory {
+        +create_payment() CreditCardPayment
+        +process_payment() dict
+    }
+
+    class BankTransferFactory {
+        +create_payment() BankTransferPayment
+        +process_payment() dict
+    }
+
+    class EWalletFactory {
+        +create_payment() EWalletPayment
+        +process_payment() dict
+    }
+
+    class CODFactory {
+        +create_payment() CODPayment
+        +process_payment() dict
+    }
+
+    class Payment {
+        <<abstract>>
+        +method_name: str
+        +transaction_fee_percent: float
+        +calculate_fee(amount)* float
+        +validate_details(details)* bool
+        +process(amount, details)* dict
+    }
+
+    class CreditCardPayment {
+        +method_name: "Credit Card"
+        +transaction_fee_percent: 2.9
+        +REQUIRED_FIELDS: List~str~
+        +calculate_fee() float
+        +validate_details() bool
+        +process() dict
+        -_validate_card_number() bool
+        -_validate_cvv() bool
+    }
+
+    class BankTransferPayment {
+        +method_name: "Bank Transfer"
+        +transaction_fee_percent: 0.0
+        +SUPPORTED_BANKS: List~str~
+        +calculate_fee() float
+        +validate_details() bool
+        +process() dict
+    }
+
+    class EWalletPayment {
+        +method_name: "E-Wallet"
+        +transaction_fee_percent: 1.5
+        +SUPPORTED_PROVIDERS: List~str~
+        +calculate_fee() float
+        +validate_details() bool
+        +process() dict
+    }
+
+    class CODPayment {
+        +method_name: "Cash on Delivery"
+        +transaction_fee_percent: 0.0
+        +calculate_fee() float
+        +validate_details() bool
+        +process() dict
+    }
+
+    class PaymentProcessor {
+        +get_available_methods()$ List~str~
+        +create_factory(method_name)$ PaymentFactory
+        +process_payment(method, amount, details)$ dict
+    }
+
+    PaymentFactory <|-- CreditCardFactory
+    PaymentFactory <|-- BankTransferFactory
+    PaymentFactory <|-- EWalletFactory
+    PaymentFactory <|-- CODFactory
+
+    Payment <|-- CreditCardPayment
+    Payment <|-- BankTransferPayment
+    Payment <|-- EWalletPayment
+    Payment <|-- CODPayment
+
+    CreditCardFactory --> CreditCardPayment : creates
+    BankTransferFactory --> BankTransferPayment : creates
+    EWalletFactory --> EWalletPayment : creates
+    CODFactory --> CODPayment : creates
+
+    PaymentProcessor --> PaymentFactory : uses
+    PaymentFactory --> Payment : creates

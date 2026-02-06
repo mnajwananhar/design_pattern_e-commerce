@@ -1,0 +1,88 @@
+classDiagram
+    class ShippingStrategy {
+        <<interface>>
+        +provider_name: str
+        +calculate_cost(weight, distance)* float
+        +get_estimated_days(distance)* int
+        +get_features()* List~str~
+        +get_quote(weight, distance) ShippingQuote
+    }
+
+    class JNERegularStrategy {
+        +BASE_COST: float = 15000
+        +COST_PER_KG: float = 8000
+        +provider_name: "JNE Regular"
+        +calculate_cost() float
+        +get_estimated_days() int
+        +get_features() List
+    }
+
+    class JNEExpressStrategy {
+        +BASE_COST: float = 25000
+        +COST_PER_KG: float = 12000
+        +provider_name: "JNE YES"
+        +calculate_cost() float
+        +get_estimated_days() int
+        +get_features() List
+    }
+
+    class JNTStrategy {
+        +BASE_COST: float = 12000
+        +COST_PER_KG: float = 7000
+        +provider_name: "J&T Express"
+        +calculate_cost() float
+        +get_estimated_days() int
+        +get_features() List
+    }
+
+    class GoSendStrategy {
+        +BASE_COST: float = 20000
+        +COST_PER_KM: float = 3000
+        +MAX_DISTANCE: float = 40
+        +provider_name: "GoSend Instant"
+        +calculate_cost() float
+        +get_estimated_days() int
+        +get_features() List
+    }
+
+    class SiCepatStrategy {
+        +BASE_COST: float = 13000
+        +COST_PER_KG: float = 7500
+        +provider_name: "SiCepat REG"
+        +calculate_cost() float
+        +get_estimated_days() int
+        +get_features() List
+    }
+
+    class ShippingContext {
+        -_strategy: ShippingStrategy
+        +set_strategy(strategy) void
+        +get_quote(weight, distance) ShippingQuote
+    }
+
+    class ShippingCalculator {
+        -_strategies: List~ShippingStrategy~
+        +get_all_quotes(weight, distance)$ List~ShippingQuote~
+        +get_cheapest(weight, distance)$ ShippingQuote
+        +get_fastest(weight, distance)$ ShippingQuote
+    }
+
+    class ShippingQuote {
+        +provider: str
+        +cost: float
+        +estimated_days: int
+        +features: List~str~
+    }
+
+    ShippingStrategy <|.. JNERegularStrategy
+    ShippingStrategy <|.. JNEExpressStrategy
+    ShippingStrategy <|.. JNTStrategy
+    ShippingStrategy <|.. GoSendStrategy
+    ShippingStrategy <|.. SiCepatStrategy
+
+    ShippingContext --> ShippingStrategy : uses
+    ShippingCalculator --> ShippingStrategy : compares all
+    ShippingStrategy --> ShippingQuote : creates
+
+    note for ShippingStrategy "Different algorithms for\ncalculating shipping costs"
+    note for ShippingContext "Client can switch strategies\nat runtime"

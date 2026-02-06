@@ -1,0 +1,72 @@
+classDiagram
+    class CheckoutFacade {
+        -_cart: Cart
+        -_payment_gateway: PaymentGatewayManager
+        -_shipping_calculator: ShippingCalculator
+        -_inventory: InventoryManager
+        -_order_builder: OrderBuilder
+        +validate_checkout(user_id) dict
+        +calculate_costs(user_id, shipping_address) dict
+        +process_checkout(user_id, checkout_details) dict
+        -_validate_cart_items() List
+        -_calculate_shipping() dict
+        -_process_payment() dict
+        -_update_inventory() bool
+        -_create_order() Order
+    }
+
+    class Cart {
+        +user_id: str
+        +items: List~CartItem~
+        +add_item(product, quantity) void
+        +remove_item(product_id) void
+        +get_items() List
+        +get_total() float
+        +clear() void
+    }
+
+    class PaymentGatewayManager {
+        +charge(gateway, amount, details) dict
+        +refund(gateway, transaction_id) dict
+        +get_status(gateway, transaction_id) str
+    }
+
+    class ShippingCalculator {
+        +get_all_quotes(weight, distance) List
+        +get_cheapest(weight, distance) ShippingQuote
+        +get_fastest(weight, distance) ShippingQuote
+    }
+
+    class InventoryManager {
+        +check_availability(product_id, quantity) bool
+        +reserve_stock(product_id, quantity) bool
+        +release_stock(product_id, quantity) void
+        +update_stock(product_id, quantity) void
+    }
+
+    class OrderBuilder {
+        +reset() OrderBuilder
+        +set_customer(user_id) OrderBuilder
+        +add_item(product, quantity) OrderBuilder
+        +set_shipping(address, method) OrderBuilder
+        +set_payment_method(method) OrderBuilder
+        +build() Order
+    }
+
+    class Order {
+        +id: str
+        +user_id: str
+        +items: List~OrderItem~
+        +total_amount: float
+        +status: OrderStatus
+        +calculate_total() float
+    }
+
+    CheckoutFacade --> Cart : uses
+    CheckoutFacade --> PaymentGatewayManager : uses
+    CheckoutFacade --> ShippingCalculator : uses
+    CheckoutFacade --> InventoryManager : uses
+    CheckoutFacade --> OrderBuilder : uses
+    OrderBuilder --> Order : creates
+
+    note for CheckoutFacade "Simplifies complex checkout\nprocess by coordinating\nmultiple subsystems"

@@ -1,0 +1,92 @@
+classDiagram
+    class ProductFactory {
+        <<abstract>>
+        +create_product(id, name, price, kwargs)* Product
+        +get_category_name()* str
+        +get_default_attributes()* dict
+    }
+
+    class ElectronicsFactory {
+        +create_product() Electronics
+        +get_category_name() str
+        +get_default_attributes() dict
+    }
+
+    class FashionFactory {
+        +create_product() Fashion
+        +get_category_name() str
+        +get_default_attributes() dict
+    }
+
+    class FoodFactory {
+        +create_product() Food
+        +get_category_name() str
+        +get_default_attributes() dict
+    }
+
+    class FurnitureFactory {
+        +create_product() Furniture
+        +get_category_name() str
+        +get_default_attributes() dict
+    }
+
+    class ProductFactoryProvider {
+        -_factories: Dict~str, ProductFactory~
+        +get_factory(category)$ ProductFactory
+        +get_available_categories()$ List~str~
+    }
+
+    class Product {
+        <<abstract>>
+        +id: str
+        +name: str
+        +price: float
+        +category: str
+        +description: str
+        +stock: int
+        +clone() Product
+        +get_info() str
+    }
+
+    class Electronics {
+        +brand: str
+        +warranty_months: int
+        +specifications: dict
+    }
+
+    class Fashion {
+        +brand: str
+        +size: str
+        +color: str
+        +material: str
+    }
+
+    class Food {
+        +brand: str
+        +expiry_date: datetime
+        +nutrition_info: dict
+    }
+
+    class Furniture {
+        +brand: str
+        +dimensions: dict
+        +material: str
+        +assembly_required: bool
+    }
+
+    ProductFactory <|-- ElectronicsFactory
+    ProductFactory <|-- FashionFactory
+    ProductFactory <|-- FoodFactory
+    ProductFactory <|-- FurnitureFactory
+    
+    ProductFactoryProvider --> ProductFactory : manages
+    
+    Product <|-- Electronics
+    Product <|-- Fashion
+    Product <|-- Food
+    Product <|-- Furniture
+    
+    ElectronicsFactory --> Electronics : creates
+    FashionFactory --> Fashion : creates
+    FoodFactory --> Food : creates
+    FurnitureFactory --> Furniture : creates

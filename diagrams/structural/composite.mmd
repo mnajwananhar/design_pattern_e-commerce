@@ -1,0 +1,60 @@
+classDiagram
+    class CategoryComponent {
+        <<abstract>>
+        +name: str
+        +description: str
+        +add(component)* void
+        +remove(component)* void
+        +get_child(index)* CategoryComponent
+        +get_products()* List~Product~
+        +get_product_count()* int
+        +get_price_range()* tuple
+        +display(indent)* void
+    }
+
+    class ProductLeaf {
+        -_product: Product
+        +name: str
+        +description: str
+        +add() void
+        +remove() void
+        +get_child() None
+        +get_products() List~Product~
+        +get_product_count() int
+        +get_price_range() tuple
+        +display(indent) void
+        +get_product() Product
+    }
+
+    class CategoryComposite {
+        -_children: List~CategoryComponent~
+        +name: str
+        +description: str
+        +add(component) void
+        +remove(component) void
+        +get_child(index) CategoryComponent
+        +get_products() List~Product~
+        +get_product_count() int
+        +get_price_range() tuple
+        +display(indent) void
+        +get_children() List
+    }
+
+    class Product {
+        +id: str
+        +name: str
+        +price: float
+        +category: str
+        +description: str
+        +stock: int
+    }
+
+    CategoryComponent <|-- ProductLeaf
+    CategoryComponent <|-- CategoryComposite
+    
+    CategoryComposite o-- CategoryComponent : contains
+    ProductLeaf --> Product : wraps
+
+    note for CategoryComponent "Component: Common interface\nfor leaves and composites"
+    note for ProductLeaf "Leaf: Individual products\ncannot have children"
+    note for CategoryComposite "Composite: Categories\ncan contain products or subcategories"

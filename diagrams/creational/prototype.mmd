@@ -1,0 +1,59 @@
+classDiagram
+    class Product {
+        +id: str
+        +name: str
+        +price: float
+        +category: str
+        +description: str
+        +stock: int
+        +clone() Product
+        +get_info() str
+    }
+
+    class Electronics {
+        +brand: str
+        +warranty_months: int
+        +specifications: dict
+        +clone() Electronics
+    }
+
+    class Fashion {
+        +brand: str
+        +size: str
+        +color: str
+        +material: str
+        +clone() Fashion
+    }
+
+    class Food {
+        +brand: str
+        +expiry_date: datetime
+        +nutrition_info: dict
+        +clone() Food
+    }
+
+    class Furniture {
+        +brand: str
+        +dimensions: dict
+        +material: str
+        +assembly_required: bool
+        +clone() Furniture
+    }
+
+    class ProductRegistry {
+        -_prototypes: Dict~str, Product~
+        +register(name, prototype) void
+        +unregister(name) void
+        +clone(name, modifications) Product
+        +get_available_prototypes() List~str~
+    }
+
+    Product <|-- Electronics
+    Product <|-- Fashion
+    Product <|-- Food
+    Product <|-- Furniture
+
+    ProductRegistry --> Product : manages prototypes
+
+    note for Product "Implements clone() method\nfor deep copying"
+    note for ProductRegistry "Stores prototype instances\nand creates clones on demand"

@@ -1,0 +1,75 @@
+classDiagram
+    class Subject {
+        <<abstract>>
+        +attach(observer)* void
+        +detach(observer)* void
+        +notify()* void
+    }
+
+    class Observer {
+        <<interface>>
+        +update(subject)* void
+    }
+
+    class Product {
+        -_observers: List~Observer~
+        -_stock: int
+        -_price: float
+        +id: str
+        +name: str
+        +category: str
+        +attach(observer) void
+        +detach(observer) void
+        +notify() void
+        +stock: property
+        +price: property
+        +update_stock(quantity) void
+        +update_price(new_price) void
+    }
+
+    class StockAlertObserver {
+        -_user_email: str
+        -_threshold: int
+        +update(product) void
+        -_send_email(product) void
+    }
+
+    class PriceDropObserver {
+        -_user_email: str
+        -_target_price: float
+        +update(product) void
+        -_send_notification(product) void
+    }
+
+    class RestockNotificationObserver {
+        -_user_email: str
+        +update(product) void
+        -_notify_user(product) void
+    }
+
+    class AnalyticsObserver {
+        -_analytics_service: str
+        +update(product) void
+        -_log_event(event_type, product) void
+        -_track_metric(metric_name, value) void
+    }
+
+    class ProductMonitor {
+        -_products: Dict~str, Product~
+        +register_product(product) void
+        +add_observer_to_product(product_id, observer) void
+        +remove_observer_from_product(product_id, observer) void
+        +get_product(product_id) Product
+    }
+
+    Subject <|-- Product
+    Observer <|.. StockAlertObserver
+    Observer <|.. PriceDropObserver
+    Observer <|.. RestockNotificationObserver
+    Observer <|.. AnalyticsObserver
+
+    Product o-- Observer : notifies
+    ProductMonitor --> Product : manages
+
+    note for Product "Notifies observers when\nstock or price changes"
+    note for Observer "Different observers react\nto product changes differently"

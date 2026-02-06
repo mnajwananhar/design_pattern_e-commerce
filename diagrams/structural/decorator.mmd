@@ -1,0 +1,84 @@
+classDiagram
+    class ProductComponent {
+        <<abstract>>
+        +get_name()* str
+        +get_price()* float
+        +get_description()* str
+    }
+
+    class BaseProduct {
+        -_product: Product
+        +get_name() str
+        +get_price() float
+        +get_description() str
+        +get_base_product() Product
+    }
+
+    class ProductDecorator {
+        <<abstract>>
+        -_component: ProductComponent
+        +get_name()* str
+        +get_price()* float
+        +get_description()* str
+    }
+
+    class GiftWrapDecorator {
+        +WRAP_COST: float
+        -_wrap_type: str
+        -_message: str
+        +get_name() str
+        +get_price() float
+        +get_description() str
+        +get_wrap_details() dict
+    }
+
+    class WarrantyDecorator {
+        -_months: int
+        -_coverage_type: str
+        +get_name() str
+        +get_price() float
+        +get_description() str
+        +get_warranty_details() dict
+        -_calculate_warranty_cost() float
+    }
+
+    class InsuranceDecorator {
+        +INSURANCE_RATE: float
+        -_coverage_amount: float
+        +get_name() str
+        +get_price() float
+        +get_description() str
+        +get_insurance_details() dict
+    }
+
+    class CustomizationDecorator {
+        -_customization_type: str
+        -_customization_details: dict
+        -_cost: float
+        +get_name() str
+        +get_price() float
+        +get_description() str
+        +get_customization_info() dict
+    }
+
+    class Product {
+        +id: str
+        +name: str
+        +price: float
+        +category: str
+        +description: str
+    }
+
+    ProductComponent <|-- BaseProduct
+    ProductComponent <|-- ProductDecorator
+    
+    ProductDecorator <|-- GiftWrapDecorator
+    ProductDecorator <|-- WarrantyDecorator
+    ProductDecorator <|-- InsuranceDecorator
+    ProductDecorator <|-- CustomizationDecorator
+
+    ProductDecorator o-- ProductComponent : wraps
+    BaseProduct --> Product : wraps
+
+    note for ProductDecorator "Decorators can be stacked\nto add multiple features"
+    note for BaseProduct "Wraps the core Product\nas a component"
